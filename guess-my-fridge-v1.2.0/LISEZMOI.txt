@@ -1,0 +1,19 @@
+Guess My Fridge — app de test v1.2 (partage par maison)
+======================================================
+Fichiers : index.html, app.js, style.css, jsqr.js (lecteur QR, licence Apache 2.0),
+barcode-detector.js + zxing_reader.wasm (lecteur QR et codes-barres, ZXing, licence MIT),
+gmf-cloud.js (Firebase JS SDK, licence Apache 2.0 — chargé seulement si le partage est activé),
+qrcode.js (génération du QR d'invitation, licence MIT),
+firebase-config.js (configuration du partage, à remplir), firestore.rules (règles de sécurité),
+sw.js (fonctionnement hors ligne), manifest.webmanifest, icons/.
+
+L'app doit être servie en https (obligatoire pour la caméra).
+Mise en ligne gratuite : GitHub Pages.
+
+Sans configuration Firebase, l'app fonctionne exactement comme la 1.1 : données sur le téléphone,
+sans compte ni serveur. Pense alors à « Exporter une sauvegarde » de temps en temps (Réglages ⚙).
+
+Pour partager le congélateur entre plusieurs téléphones de la maison : voir LISEZMOI-FIREBASE.txt.
+
+Codes-barres : les produits sont reconnus grâce à Open Food Facts (connexion nécessaire
+au premier scan d'un produit, ensuite mémorisé sur le téléphone, et partagé avec la maison).
