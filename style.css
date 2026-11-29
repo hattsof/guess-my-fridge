@@ -85,6 +85,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .scanner .s-bottom { position: relative; z-index: 2; padding: 10px 16px calc(var(--safe-b) + 16px); background: rgba(0,0,0,.55); }
 .manual { display: flex; gap: 8px; }
 .manual input { flex: 1; min-width: 0; height: 50px; border-radius: 12px; border: 0; padding: 0 14px; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink); background: #fff; }
+.manual.free input { text-transform: none; letter-spacing: 0; font-size: 16px; }
 .manual button { height: 50px; padding: 0 16px; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 600; }
 .chain-pill { display: inline-block; background: #ffd54a; color: #000; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
 
@@ -144,6 +145,26 @@ textarea.input { min-height: 84px; resize: vertical; }
 .toast { pointer-events: auto; background: #1d2b35; color: #fff; border-radius: 12px; padding: 12px 14px; display: flex; gap: 14px; align-items: center; max-width: 560px; width: 100%; box-shadow: 0 6px 20px rgba(0,0,0,.25); animation: up .2s ease-out; }
 .toast .t-text { flex: 1; font-size: 15px; }
 .toast button { color: #8fd0ff; font-weight: 700; font-size: 15px; padding: 6px 4px; }
+
+/* Partage avec la maison (v1.2) */
+.maison-line { display: block; width: 100%; text-align: left; font-size: 14px; color: var(--muted); margin: -6px 0 12px; padding: 2px 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.maison-line b { color: var(--ink); }
+.sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b8c8d4; margin-right: 5px; vertical-align: 1px; }
+.sync-dot.ok { background: var(--ok); }
+.sync-dot.warn { background: #d99a00; }
+.share-card { display: block; width: 100%; text-align: left; position: relative; padding-right: 36px; }
+.share-card:active { background: var(--accent); }
+.sc-title { font-weight: 700; font-size: 17px; margin-bottom: 2px; }
+.sc-go { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 26px; color: var(--muted); }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; color: var(--primary); background: var(--accent); border-radius: 99px; padding: 1px 8px; margin-left: 4px; vertical-align: 1px; }
+.kv.member { align-items: center; }
+.kv.member span:first-child { color: var(--ink); }
+.kv.member .btn-ghost { font-weight: 600; font-size: 15px; padding: 6px 0; }
+.qr-box { background: #fff; border-radius: var(--radius); padding: 14px; margin: 4px auto 14px; width: min(78vw, 300px); border: 1px solid var(--line); }
+.qr-box svg { display: block; width: 100%; height: auto; }
+label.check { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 15px; }
+label.check input { width: 22px; height: 22px; flex: 0 0 auto; margin: 0; accent-color: var(--primary); }
 
 .small { font-size: 14px; color: var(--muted); }
 .mt { margin-top: 12px; }

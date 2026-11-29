@@ -1,0 +1,65 @@
+Guess My Fridge 1.2 — Mettre en place le partage par maison (Firebase)
+=====================================================================
+Environ 10 minutes, une seule fois. Gratuit (offre « Spark » de Firebase, sans carte bancaire).
+Les libellés de la console Firebase peuvent varier légèrement.
+
+1. Créer le projet
+   - Va sur https://console.firebase.google.com avec ton compte Google.
+   - « Créer un projet » → nom : guess-my-fridge (par exemple).
+   - Google Analytics : inutile, tu peux le désactiver.
+
+2. Activer la connexion anonyme
+   - Menu Build (Créer) › Authentication › « Commencer ».
+   - Onglet « Sign-in method » › « Anonyme » › Activer › Enregistrer.
+   (Chaque téléphone reçoit un identifiant invisible : personne n'a de mot de passe à taper.)
+
+3. Créer la base de données
+   - Build › Firestore Database › « Créer une base de données ».
+   - Emplacement : europe-west1 (Belgique), au plus près de chez toi. Ce choix est définitif.
+   - Mode : « production ».
+
+4. Coller les règles de sécurité
+   - Firestore Database › onglet « Règles ».
+   - Remplace tout le contenu par celui du fichier firestore.rules (livré avec l'app) › « Publier ».
+   Sans ces règles, la base refuse tout (mode production) : l'app afficherait des erreurs.
+
+5. Récupérer la configuration de l'app web
+   - Roue dentée › Paramètres du projet › section « Vos applications » › icône Web </>.
+   - Surnom : Guess My Fridge. Ne coche pas « Firebase Hosting ». › Enregistrer.
+   - Firebase affiche un bloc « const firebaseConfig = { apiKey: ..., ... } ».
+   - Ouvre firebase-config.js et remplace « window.GMF_FIREBASE_CONFIG = null; » par
+       window.GMF_FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...",
+         storageBucket: "...", messagingSenderId: "...", appId: "..." };
+     (copie les valeurs telles quelles).
+
+6. Autoriser ton adresse GitHub Pages
+   - Authentication › onglet « Paramètres » › « Domaines autorisés » › Ajouter un domaine :
+     ton-pseudo.github.io
+
+7. Mettre en ligne
+   - Remplace les fichiers sur GitHub Pages par ceux de cette version (1.2.0), firebase-config.js compris.
+   - Sur chaque téléphone : ferme et rouvre l'app une ou deux fois pour qu'elle prenne la nouvelle version.
+
+Utilisation
+-----------
+- Téléphone 1 : Réglages › Partage avec la maison › ton prénom › « Créer ma maison ».
+  Ton stock actuel devient le stock commun.
+- Puis « Inviter quelqu'un » : un QR s'affiche (une personne, valable 24 h). « Envoyer le lien » permet
+  de l'envoyer par message si la personne n'est pas à côté.
+- Téléphone 2 : installer l'app (sur iPhone : écran d'accueil d'abord !), puis Réglages › Partage ›
+  « Rejoindre avec un QR d'invitation » et scanner le QR. Sur Android, scanner le QR avec l'appareil photo
+  ouvre aussi l'app.
+- Le téléphone reste ensuite membre de la maison, même après redémarrage. Il faut une nouvelle invitation
+  seulement si l'app est désinstallée, si les données du navigateur sont effacées, ou sur un nouveau téléphone.
+- Le créateur peut retirer un téléphone (perdu…) ; les autres peuvent quitter la maison.
+  Un téléphone qui part garde une copie du stock, qui ne se met plus à jour.
+
+Bon à savoir
+------------
+- Hors ligne, l'app marche comme avant ; les changements partent au retour du réseau.
+- Si deux personnes modifient le même aliment au même moment, la dernière modification gagne.
+- Les photos sont partagées aussi (compressées, dans la base Firestore).
+- Limites gratuites de Firebase : 1 Go de données, 50 000 lectures et 20 000 écritures par jour.
+  Un foyer en est très loin.
+- Les valeurs de firebase-config.js ne sont pas secrètes : ce sont les règles (étape 4) qui protègent
+  les données. Seuls les téléphones invités peuvent lire ou modifier le stock.

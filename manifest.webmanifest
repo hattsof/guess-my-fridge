@@ -1,7 +1,7 @@
 {
   "name": "Guess My Fridge",
   "short_name": "GMFridge",
-  "description": "Inventaire du congélateur par étiquettes QR et codes-barres",
+  "description": "Inventaire du congélateur par étiquettes QR et codes-barres, partageable avec la maison",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

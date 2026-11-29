@@ -1,0 +1,79 @@
+rules_version = '2';
+// Guess My Fridge — règles de sécurité Firestore (partage par maison, v1.2)
+// À coller dans Console Firebase › Firestore Database › Règles, puis « Publier ».
+//
+// Principe : seuls les téléphones inscrits dans maisons/{maison}/membres peuvent lire ou écrire le stock.
+// On entre dans une maison avec une invitation valable 24 h, utilisable une seule fois.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function maisonPath(hid) { return /databases/$(database)/documents/maisons/$(hid); }
+    function membrePath(hid, uid) { return /databases/$(database)/documents/maisons/$(hid)/membres/$(uid); }
+    function invitePath(hid, t) { return /databases/$(database)/documents/maisons/$(hid)/invitations/$(t); }
+    function isMember(hid) { return signedIn() && exists(membrePath(hid, request.auth.uid)); }
+    function isOwner(hid) { return signedIn() && get(maisonPath(hid)).data.proprietaire == request.auth.uid; }
+    function nomOk(n) { return n is string && n.size() > 0 && n.size() <= 30; }
+
+    match /maisons/{hid} {
+      allow read: if isMember(hid);
+      allow create: if signedIn()
+        && request.resource.data.proprietaire == request.auth.uid
+        && request.resource.data.keys().hasOnly(['nom', 'proprietaire', 'cree_le'])
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 60;
+      allow update: if isOwner(hid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom']);
+      allow delete: if false;
+
+      match /membres/{uid} {
+        allow read: if isMember(hid);
+        // 1) le créateur s'inscrit en créant la maison (même écriture groupée)
+        // 2) un invité s'inscrit en « consommant » une invitation valide (même écriture groupée)
+        allow create: if signedIn() && uid == request.auth.uid
+          && nomOk(request.resource.data.nom)
+          && (
+            (request.resource.data.role == 'proprietaire'
+              && getAfter(maisonPath(hid)).data.proprietaire == request.auth.uid
+              && !exists(maisonPath(hid)))
+            ||
+            (request.resource.data.role == 'membre'
+              && request.resource.data.invitation is string
+              && exists(invitePath(hid, request.resource.data.invitation))
+              && get(invitePath(hid, request.resource.data.invitation)).data.utilisee_par == null
+              && get(invitePath(hid, request.resource.data.invitation)).data.expire_le > request.time
+              && getAfter(invitePath(hid, request.resource.data.invitation)).data.utilisee_par == request.auth.uid)
+          );
+        allow update: if uid == request.auth.uid && isMember(hid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom'])
+          && nomOk(request.resource.data.nom);
+        // on se retire soi-même, ou le créateur retire un autre téléphone (jamais lui-même)
+        allow delete: if signedIn() && (
+          (uid == request.auth.uid && !isOwner(hid)) ||
+          (isOwner(hid) && uid != request.auth.uid));
+      }
+
+      match /invitations/{t} {
+        allow read: if isMember(hid);
+        allow create: if isMember(hid)
+          && request.resource.data.cree_par == request.auth.uid
+          && request.resource.data.utilisee_par == null
+          && request.resource.data.expire_le is timestamp
+          && request.resource.data.expire_le < request.time + duration.value(2, 'd');
+        // l'invité marque l'invitation comme utilisée, dans la même écriture que son inscription
+        allow update: if signedIn()
+          && resource.data.utilisee_par == null
+          && resource.data.expire_le > request.time
+          && request.resource.data.utilisee_par == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['utilisee_par', 'utilisee_le'])
+          && existsAfter(membrePath(hid, request.auth.uid));
+        allow delete: if isMember(hid);
+      }
+
+      // Stock partagé : réservé aux membres
+      match /articles/{id}   { allow read, write: if isMember(hid); }
+      match /etiquettes/{id} { allow read, write: if isMember(hid); }
+      match /produits/{id}   { allow read, write: if isMember(hid); }
+      match /photos/{id}     { allow read, write: if isMember(hid); }
+    }
+  }
+}
