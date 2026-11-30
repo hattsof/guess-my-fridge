@@ -1,18 +1,19 @@
-/* Guess My Fridge — v1.2 de test (PWA, données locales + partage facultatif par maison via Firebase)
-   Spécifications : claude/systeme-qr-v1.md + claude/ecrans-parcours-v1.md + claude/codes-barres-v1.md + claude/partage-maison-v1.md */
+/* Guess My Fridge — v1.3 de test (PWA, données locales + partage facultatif par maison via Firebase)
+   Spécifications : claude/systeme-qr-v1.md + claude/ecrans-parcours-v1.md + claude/codes-barres-v1.md
+   + claude/partage-maison-v1.md + claude/design-v1.md (design « Ludique », v1.3) */
 'use strict';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 /* ------------------------------------------------------------------ */
 /* Référentiels                                                         */
 /* ------------------------------------------------------------------ */
 const CATEGORIES = [
-  { id: 'viande',   label: 'Viande',           emoji: '🥩' },
-  { id: 'poisson',  label: 'Poisson',          emoji: '🐟' },
-  { id: 'legumes',  label: 'Légumes & fruits', emoji: '🥦' },
-  { id: 'plats',    label: 'Plats cuisinés',   emoji: '🍲' },
-  { id: 'autres',   label: 'Autres',           emoji: '📦' },
+  { id: 'viande',   label: 'Viande',           bg: '#FFD9CC', ink: '#A3311A' },
+  { id: 'poisson',  label: 'Poisson',          bg: '#CFEAE6', ink: '#1C625C' },
+  { id: 'legumes',  label: 'Légumes & fruits', bg: '#E1EEC4', ink: '#476510' },
+  { id: 'plats',    label: 'Plats cuisinés',   bg: '#FFE1A8', ink: '#7F4C00' },
+  { id: 'autres',   label: 'Autres',           bg: '#EBDDF4', ink: '#62397C' },
 ];
 const CAT = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
@@ -25,6 +26,38 @@ const UNITS = [
   { id: 'kg',      one: 'kg',      many: 'kg',       weight: true  },
 ];
 const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u]));
+
+/* ------------------------------------------------------------------ */
+/* Pictogrammes (trait, grille 24 px) — voir claude/design-v1.md        */
+/* ------------------------------------------------------------------ */
+const ICONS = {
+  tout: 'M1 19.5a11 13 0 0 1 22 0M0.5 19.5h23M8.5 19.5v-3a3.5 3.5 0 0 1 7 0v3M1.5 15.5h7M15.5 15.5h7M3.7 11h16.6M5 15.5v4M19 15.5v4M7 11v4.5M17 11v4.5M12 6.5V11',
+  viande: 'M5 9c0-3.5 3-6 7.5-6S20 5.5 20 10c0 5-4 9-9 9-3.5 0-6-2-6-5 0-2 1.5-2.5 0-5zM15 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  poisson: 'M3 12c3-4.5 9-5.5 13-1l5-3.5v9l-5-3.5c-4 4.5-10 3.5-13-1zM8.6 11a.6.6 0 1 1-1.2 0 .6.6 0 0 1 1.2 0',
+  legumes: 'M14.5 9.5c-1.6-1.6-3.9-1.4-5.4.1L3.6 19.8c-.3.5.1.9.6.6l10.2-5.5c1.5-1.5 1.7-3.8.1-5.4zM14.5 9.5 18 6M15.5 5.5c.3-1.6 1.4-2.6 3-2.8-.1 1.6-1 2.7-2.4 3.2M18.5 8.5c1.6-.3 2.6-1.4 2.8-3-1.6.1-2.7 1-3.2 2.4M8 13l1.5 1.5M10.5 11l1 1',
+  plats: 'M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2.5 11h19M9 4.5v3M12 3.5v4M15 4.5v3',
+  autres: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+  scan: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10',
+  barcode: 'M4 6v12M7 6v12M11 6v12M14 6v12M18 6v12M20 6v12',
+  back: 'M15 5l-7 7 7 7',
+  chevron: 'M9 5l7 7-7 7',
+  settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM15.5 13.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0',
+  close: 'M6 6l12 12M18 6L6 18',
+  x: 'M7 7l10 10M17 7L7 17',
+  torch: 'M8 3h8l-1.5 6h-5zM9.5 9h5v12h-5zM12 13v2',
+  search: 'M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5',
+  minus: 'M5 12h14',
+  plus: 'M5 12h14M12 5v14',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  house: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+};
+const icon = (name, size = 22, color = 'currentColor', sw = 2) =>
+  `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+const catOf = id => CAT[id] || CAT.autres;
+const catPill = id => { const c = catOf(id); return `<span class="pill" style="background:${c.bg};color:${c.ink}">${icon(c.id, 16, c.ink)}${esc(c.label)}</span>`; };
+const BACK_BTN = `<button class="icon-btn" data-act="back" aria-label="Retour">${icon('back', 22, 'currentColor', 2.4)}</button>`;
 
 /* ------------------------------------------------------------------ */
 /* Codes d'étiquette GMF1:XXXXXXC (Crockford base32 + Luhn mod 32)     */
@@ -198,11 +231,11 @@ async function productPhotoId(p) {
     return id;
   } catch { return null; }
 }
-const BARCODE_SVG = '<svg width="16" height="12" viewBox="0 0 16 12" aria-label="code-barres" style="vertical-align:-1px;opacity:.6"><path fill="currentColor" d="M0 0h1.5v12H0zM2.5 0h1v12h-1zM4.5 0h2v12h-2zM7.5 0h1v12h-1zM9.5 0h1.5v12H9.5zM12 0h1v12h-1zM14 0h2v12h-2z"/></svg>';
+const BARCODE_SVG = `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E5446" stroke-width="2" stroke-linecap="round" role="img" aria-label="code-barres"><path d="${ICONS.barcode}"/></svg>`;
 const articleLabel = a => a.code_etiquette
   ? `Étiquette <span class="code-tag">${esc(prettyCode(a.code_etiquette))}</span>`
-  : a.ean ? (parseEAN(a.ean).magasin ? `Produit à la coupe ${BARCODE_SVG} <span class="code-tag">${esc(a.ean)}</span>`
-                                     : `Code-barres ${BARCODE_SVG} <span class="code-tag">${esc(a.ean)}</span>`)
+  : a.ean ? (parseEAN(a.ean).magasin ? `Produit à la coupe <span class="code-tag">${esc(a.ean)}</span>`
+                                     : `Code-barres <span class="code-tag">${esc(a.ean)}</span>`)
   : '';
 
 /* ------------------------------------------------------------------ */
@@ -519,21 +552,26 @@ function ageShort(iso) {
   if (n < 60) return Math.floor(n / 7) + ' sem.';
   return Math.floor(n / 30.44) + ' mois';
 }
-function ageLong(iso) {
+function ageAgo(iso) {                         // « il y a 11 semaines »
   const n = daysSince(iso);
-  if (n <= 0) return "congelé aujourd'hui";
-  if (n === 1) return 'congelé hier';
-  if (n < 60) return `congelé il y a ${n} jours`;
-  const mo = Math.floor(n / 30.44);
-  return `congelé il y a ${mo} mois (${n} jours)`;
+  if (n <= 0) return "aujourd'hui";
+  if (n === 1) return 'hier';
+  if (n < 14) return `il y a ${n} jours`;
+  if (n < 60) return `il y a ${Math.floor(n / 7)} semaines`;
+  return `il y a ${Math.floor(n / 30.44)} mois`;
 }
 const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('fr-BE', { day: 'numeric', month: 'short', year: 'numeric' }); };
-const fmtDateShort = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('fr-BE', { day: '2-digit', month: '2-digit', year: '2-digit' }); };
+const fmtDateRow = iso => {                    // « 12 sept. » (avec l'année si ce n'est pas l'année en cours)
+  const [y, m, d] = iso.split('-').map(Number);
+  const opts = { day: 'numeric', month: 'short' };
+  if (y !== new Date().getFullYear()) opts.year = '2-digit';
+  return new Date(y, m - 1, d).toLocaleDateString('fr-BE', opts);
+};
 const fmtNum = n => (Math.round(n * 1000) / 1000).toLocaleString('fr-BE');
+const unitWord = (q, unite) => { const u = UNIT[unite] || UNIT.piece; return u.weight ? u.one : (Number(q) <= 1 ? u.one : u.many); };
 function fmtQty(q, unite) {
-  const u = UNIT[unite] || UNIT.piece;
   if (q === null || q === undefined || q === '') return '';
-  return `${fmtNum(q)} ${u.weight ? u.one : (Number(q) <= 1 ? u.one : u.many)}`;
+  return `${fmtNum(q)} ${unitWord(q, unite)}`;
 }
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -612,7 +650,19 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 function maisonLine() {
   const m = S.meta.maison;
   if (!m) return '';
-  return `<button class="maison-line" data-act="maison">🏠 <b>${esc(m.nom || 'Ma maison')}</b> · ${syncState()}</button>`;
+  return `<button class="maison-line" data-act="maison">${icon('house', 16, '#6E5446')}<span><b>${esc(m.nom || 'Ma maison')}</b> · ${syncState()}</span></button>`;
+}
+const CLOSE_BANNER = key => `<button class="b-close" data-close="${key}" aria-label="Masquer">${icon('x', 18)}</button>`;
+
+function rowHTML(a) {
+  const c = catOf(a.categorie);
+  const qty = a.quantite !== null && a.quantite !== '' && a.quantite !== undefined ? fmtQty(a.quantite, a.unite) : '';
+  return `<button class="row" data-id="${esc(a.id)}">
+    <span class="r-ico" style="background:${c.bg}">${icon(c.id, 24, c.ink)}</span>
+    <span class="r-main"><span class="r-name"><span class="r-txt">${esc(a.nom)}</span>${!a.code_etiquette && a.ean ? BARCODE_SVG : ''}</span>
+      <span class="r-sub">${esc([qty, fmtDateRow(a.congele_le)].filter(Boolean).join(' · '))}</span></span>
+    <span class="r-age">${esc(ageShort(a.congele_le))}</span>
+  </button>`;
 }
 
 function screenList(root) {
@@ -621,8 +671,14 @@ function screenList(root) {
   CATEGORIES.forEach(c => counts[c.id] = items.filter(a => a.categorie === c.id).length);
   const shown = currentFilter === 'tout' ? items : items.filter(a => a.categorie === currentFilter);
 
-  const filterBtn = (id, label) => `<button class="filter ${currentFilter === id ? 'active' : ''}" data-f="${id}">
-      <span class="f-name">${esc(label)}</span><span class="f-count">${counts[id]}</span></button>`;
+  const filterBtn = (id, label) => {
+    const on = currentFilter === id;
+    const bubble = id === 'tout'
+      ? `<span class="bubble" style="background:${on ? '#FFFFFF' : '#2A1A12'}">${icon('tout', 27, on ? '#2A1A12' : '#FFFFFF')}</span>`
+      : `<span class="bubble" style="background:${CAT[id].bg}">${icon(id, 22, CAT[id].ink)}</span>`;
+    return `<button class="filter ${on ? 'active' : ''}" data-f="${id}" aria-pressed="${on}">
+      ${bubble}<span class="f-name">${esc(label)}</span><span class="f-count">${counts[id]}</span></button>`;
+  };
 
   let banners = '';
   if (!isStandalone() && !S.meta.hideInstall) {
@@ -631,35 +687,37 @@ function screenList(root) {
       ? '<b>Installe l\'app pour ne pas perdre tes données :</b> dans Safari, touche <b>⋯</b> (en bas à droite), puis <b>Partager ⬆︎</b>, puis « Sur l\'écran d\'accueil ». Sur les iOS plus anciens, le bouton Partager ⬆︎ est directement visible.'
       : isDesktop ? '<b>Cette app est faite pour le téléphone :</b> ouvre ce lien sur ton iPhone ou ton Android pour scanner tes étiquettes.'
       : `<b>Installe l'app</b> pour l'ouvrir comme une vraie application. ${deferredInstall ? '<button class="btn-ghost" data-act="install"><b>Installer</b></button>' : 'Menu ⋮ puis « Installer l\'application ».'}`}
-      </span><button class="b-close" data-close="hideInstall">✕</button></div>`;
+      </span>${CLOSE_BANNER('hideInstall')}</div>`;
   }
   const lastBackup = S.meta.lastBackup;
   const stale = !lastBackup || (Date.now() - new Date(lastBackup).getTime()) > 14 * 86400000;
   if (!enMaison() && items.length >= 5 && stale && S.meta.snoozeBackup !== today()) {
-    banners += `<div class="banner info"><span class="b-text">Ce stock n'est que sur ce téléphone : pense à <button class="btn-ghost" data-act="backup"><b>faire une sauvegarde</b></button>, ou partage-le avec ta maison (Réglages).</span><button class="b-close" data-close="snoozeBackup">✕</button></div>`;
+    banners += `<div class="banner info"><span class="b-text">Ce stock n'est que sur ce téléphone : pense à <button class="btn-ghost" data-act="backup"><b>faire une sauvegarde</b></button>, ou partage-le avec ta maison (Réglages).</span>${CLOSE_BANNER('snoozeBackup')}</div>`;
   }
 
+  const hr = new Date().getHours();
+  const hello = hr >= 5 && hr < 18 ? 'Bonjour !' : 'Bonsoir !';
+  const sub = items.length ? `${items.length} trésor${items.length > 1 ? 's' : ''} au froid, les plus anciens d'abord` : 'Rien au froid pour le moment';
+
   root.appendChild(h(`<div class="screen">
-    <div class="topbar"><h1>${enMaison() ? 'Notre congélateur' : 'Mon congélateur'}</h1><button class="icon-btn" data-act="settings" aria-label="Réglages">⚙︎</button></div>
+    <div class="home-head">
+      <div class="hh-text"><p class="hello">${hello}</p><h1>${enMaison() ? 'Notre congélo' : 'Mon congélo'}</h1><p class="sub">${sub}</p></div>
+      <button class="icon-btn" data-act="settings" aria-label="Réglages">${icon('settings')}</button>
+    </div>
     ${maisonLine()}
     ${banners}
-    <div class="filters">
+    <nav class="filters" aria-label="Catégories">
       ${filterBtn('tout', 'Tout')}${filterBtn('viande', 'Viande')}${filterBtn('poisson', 'Poisson')}
       ${filterBtn('legumes', 'Légumes & fruits')}${filterBtn('plats', 'Plats cuisinés')}${filterBtn('autres', 'Autres')}
-    </div>
-    <div class="list">${shown.length ? shown.map(a => `
-      <button class="row" data-id="${esc(a.id)}">
-        <div class="r-main"><div class="r-name">${esc(a.nom)}${!a.code_etiquette && a.ean ? ' ' + BARCODE_SVG : ''}</div>
-          <div class="r-sub">${esc(CAT[a.categorie]?.label || 'Autres')}${a.quantite !== null && a.quantite !== '' ? ' · ' + esc(fmtQty(a.quantite, a.unite)) : ''}</div></div>
-        <div class="r-side"><div class="r-age">${esc(ageShort(a.congele_le))}</div><div>${esc(fmtDateShort(a.congele_le))}</div></div>
-      </button>`).join('') : `<div class="empty"><div class="big">🧊</div>${items.length
+    </nav>
+    <div class="list">${shown.length ? shown.map(rowHTML).join('') : `<div class="empty"><div class="big">${icon('tout', 44, '#2A1A12', 1.8)}</div>${items.length
         ? 'Rien dans cette catégorie.'
         : 'Ton congélateur est vide.<br>Scanne une étiquette ou le code-barres d\'un produit pour enregistrer ton premier aliment.'}</div>`}
     </div>
   </div>
-  <div class="bottom-bar"><div class="inner"><button class="btn btn-primary btn-scan" data-act="scan">▣&nbsp; Scanner</button></div></div>`));
+  <div class="bottom-bar"><div class="inner"><button class="btn btn-primary btn-scan" data-act="scan">${icon('scan', 26, 'currentColor', 2.2)} Scanner</button></div></div>`));
 
-  $$('.filter', root).forEach(b => b.onclick = () => { currentFilter = b.dataset.f; render(); });
+  $$('.filter', root).forEach(b => b.onclick = () => { currentFilter = b.dataset.f; render({ keepScroll: true }); });
   $$('.row', root).forEach(b => b.onclick = () => go('fiche', { id: b.dataset.id }));
   $$('[data-close]', root).forEach(b => b.onclick = async () => { await setMeta(b.dataset.close, b.dataset.close === 'snoozeBackup' ? today() : true); render(); });
   $('[data-act="scan"]', root).onclick = () => go('scan', {});
@@ -719,9 +777,9 @@ function screenScan(root, params) {
   root.appendChild(h(`<div class="scanner">
     <video playsinline muted autoplay></video>
     <div class="s-top">
-      <button class="icon-btn" data-act="close" aria-label="Fermer">✕</button>
+      <button class="icon-btn" data-act="close" aria-label="Fermer">${icon('close', 22, 'currentColor', 2.4)}</button>
       ${chain ? `<span class="chain-pill">Suivant : ${esc(chain.nom)}</span>` : '<span></span>'}
-      <button class="icon-btn" data-act="torch" aria-label="Lampe" style="visibility:hidden">🔦</button>
+      <button class="icon-btn" data-act="torch" aria-label="Lampe" style="visibility:hidden">${icon('torch', 22)}</button>
     </div>
     <div class="s-frame"><div class="box"></div></div>
     <div class="s-hint">${esc(hint)}</div>
@@ -883,8 +941,8 @@ function routeEAN(r, chain) {
 /* ------------------------------------------------------------------ */
 async function screenProduit(root, params) {
   root.appendChild(h(`<div class="screen">
-    <div class="topbar"><button class="icon-btn" data-act="back">←</button><h2>Produit</h2></div>
-    <div class="empty"><div class="big">🔎</div>Recherche du produit…</div></div>`));
+    <div class="topbar">${BACK_BTN}<h2>Produit</h2></div>
+    <div class="empty"><div class="big">${icon('search', 40, '#2A1A12')}</div>Recherche du produit…</div></div>`));
   $('[data-act="back"]', root).onclick = () => back();
   if (!params.__res) params.__res = await lookupProduct(params.ean);
   if (stack[stack.length - 1].params !== params) return;          // l'utilisateur est parti entre-temps
@@ -893,12 +951,12 @@ async function screenProduit(root, params) {
   const img = localURL || (p && p.image_url) || null;
   root.innerHTML = '';
   root.appendChild(h(`<div class="screen">
-    <div class="topbar"><button class="icon-btn" data-act="back">←</button><h2>${p ? 'Produit reconnu' : 'Produit inconnu'}</h2></div>
+    <div class="topbar">${BACK_BTN}<h2>${p ? 'Produit reconnu' : 'Produit inconnu'}</h2></div>
     ${p ? `
       ${img ? `<img class="photo-big" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+      <div class="pills">${catPill(prodCat(p))}</div>
       <div class="f-title">${esc(prodNom(p))}</div>
       <div class="f-meta">${esc([p.marque, p.contenance_txt].filter(Boolean).join(' · '))}</div>
-      <div class="f-meta">${esc((CAT[prodCat(p)] || CAT.autres).emoji + ' ' + (CAT[prodCat(p)] || CAT.autres).label)}</div>
       <p class="small">Code-barres <span class="code-tag">${esc(params.ean)}</span>${p.source === 'off' ? ' · Données Open Food Facts' : ' · d\'après une saisie précédente'}</p>`
     : `<div class="banner info"><span class="b-text">${offline
         ? 'Pas de connexion : impossible de reconnaître ce produit pour le moment.'
@@ -932,21 +990,21 @@ async function screenPhoto(root, params) {
   if (params.code) intro = `Étiquette <span class="code-tag">${esc(prettyCode(params.code))}</span> · ${ancien
       ? `réutilisée — ancien contenu : <b>${esc(ancien.nom)}</b> (sorti le ${esc(fmtDate(ancien.sorti_le.slice(0, 10)))})`
       : 'nouvelle étiquette'}${prod ? ` · pour <b>${esc(prodNom(prod))}</b>` : ''}`;
-  else if (params.magasin) intro = `Produit à la coupe ${BARCODE_SVG} <span class="code-tag">${esc(params.ean)}</span>`;
-  else intro = `${BARCODE_SVG} <b>${esc(prodNom(prod) || 'Produit')}</b> · rangé dans son emballage`;
+  else if (params.magasin) intro = `Produit à la coupe <span class="code-tag">${esc(params.ean)}</span>`;
+  else intro = `<b>${esc(prodNom(prod) || 'Produit')}</b> · rangé dans son emballage`;
 
   const main = oldURL || prodURL;
   root.appendChild(h(`<div class="screen">
-    <div class="topbar"><button class="icon-btn" data-act="back">←</button><h2>${casA ? 'Photo du produit' : params.magasin ? 'Photo de la barquette' : 'Photo du contenant'}</h2></div>
+    <div class="topbar">${BACK_BTN}<h2>${casA ? 'Photo du produit' : params.magasin ? 'Photo de la barquette' : 'Photo du contenant'}</h2></div>
     <p class="small">${intro}</p>
-    ${main ? `<img class="photo-big" src="${esc(main)}" alt="" referrerpolicy="no-referrer">` : `<div class="photo-placeholder">📷</div>`}
+    ${main ? `<img class="photo-big" src="${esc(main)}" alt="" referrerpolicy="no-referrer">` : `<div class="photo-placeholder">${icon('camera', 56, '#6E5446', 1.6)}</div>`}
     <p class="small">La photo aide à reconnaître ${casA ? 'le paquet' : 'le contenant (sac, boîte, couleur…)'}. Elle ne s'affiche que sur la fiche.</p>
     <div class="stack">
       ${oldURL ? `<button class="btn btn-primary" data-act="keep">Garder l'ancienne</button>
-                  <button class="btn btn-secondary" data-act="take">Nouvelle photo</button>`
+                  <button class="btn btn-secondary" data-act="take">${icon('camera', 20)} Nouvelle photo</button>`
        : prodURL ? `<button class="btn btn-primary" data-act="prod">Utiliser la photo du produit</button>
-                  <button class="btn btn-secondary" data-act="take">Nouvelle photo</button>`
-       : `<button class="btn btn-primary" data-act="take">📷 Prendre la photo</button>`}
+                  <button class="btn btn-secondary" data-act="take">${icon('camera', 20)} Nouvelle photo</button>`
+       : `<button class="btn btn-primary" data-act="take">${icon('camera', 22)} Prendre la photo</button>`}
       <button class="btn btn-ghost" data-act="skip">Passer</button>
     </div>
   </div>`));
@@ -1018,11 +1076,11 @@ async function screenForm(root, params) {
     const url = await photoURL(st.photo);
     root.innerHTML = '';
     root.appendChild(h(`<div class="screen">
-      <div class="topbar"><button class="icon-btn" data-act="back">←</button><h2>${editing ? 'Modifier' : 'Nouvel aliment'}</h2></div>
+      <div class="topbar">${BACK_BTN}<h2>${editing ? 'Modifier' : 'Nouvel aliment'}</h2></div>
       ${ancien && !editing ? `<div class="banner info"><span class="b-text">Contenant réutilisé — avant : <b>${esc(ancien.nom)}</b></span></div>` : ''}
       ${st.prefilled && !editing ? `<div class="banner info"><span class="b-text">Pré-rempli d'après le produit${S.produits.get(st.ean)?.source === 'off' ? ' (Open Food Facts)' : ''} : vérifie puis enregistre.</span></div>`
         : params.chain && !editing ? `<div class="banner info"><span class="b-text">Pré-rempli d'après l'aliment précédent : vérifie puis enregistre.</span></div>` : ''}
-      ${code && !st.ean ? `<button type="button" class="btn btn-secondary" data-act="scan-ean">${BARCODE_SVG}&nbsp; Pré-remplir avec le code-barres du produit</button>` : ''}
+      ${code && !st.ean ? `<div class="stack" style="margin-bottom:12px"><button type="button" class="btn btn-secondary" data-act="scan-ean">${icon('barcode', 20)} Pré-remplir avec le code-barres</button></div>` : ''}
       <div class="card">
         <label class="fl" for="f-nom">Nom *</label>
         <input id="f-nom" class="input" name="nom" value="${esc(st.nom)}" placeholder="ex. Soupe potiron" autocomplete="off" enterkeyhint="done">
@@ -1032,7 +1090,8 @@ async function screenForm(root, params) {
         <input id="f-date" class="input" type="date" name="congele_le" value="${esc(st.congele_le)}" max="${today()}">
 
         <label class="fl">Catégorie</label>
-        <div class="chips">${CATEGORIES.map(c => `<button type="button" class="chip ${st.categorie === c.id ? 'active' : ''}" data-cat="${c.id}">${c.emoji} ${esc(c.label)}</button>`).join('')}</div>
+        <div class="chips">${CATEGORIES.map(c => `<button type="button" class="chip ${st.categorie === c.id ? 'active' : ''}" data-cat="${c.id}" aria-pressed="${st.categorie === c.id}">
+          <span class="bubble" style="background:${c.bg}">${icon(c.id, 18, c.ink)}</span>${esc(c.label)}</button>`).join('')}</div>
 
         <label class="fl" for="f-q">Quantité</label>
         <div class="qty-row">
@@ -1048,7 +1107,7 @@ async function screenForm(root, params) {
       </div>
       <div class="card">
         <div class="photo-line">
-          ${url ? `<img class="photo-thumb" src="${url}" alt="">` : `<div class="photo-thumb" style="display:grid;place-items:center;font-size:32px">📷</div>`}
+          ${url ? `<img class="photo-thumb" src="${url}" alt="">` : `<div class="photo-thumb" style="display:grid;place-items:center">${icon('camera', 34, '#6E5446', 1.6)}</div>`}
           <div class="stack">
             <button type="button" class="btn btn-secondary" data-act="photo">${url ? 'Nouvelle photo' : 'Ajouter une photo'}</button>
             ${url ? `<button type="button" class="btn btn-ghost" data-act="nophoto">Retirer la photo</button>` : ''}
@@ -1074,7 +1133,7 @@ async function screenForm(root, params) {
     if (se) se.onclick = () => { sync(); go('scan', { purpose: 'prefill' }); };
     $$('.chip', root).forEach(b => b.onclick = () => {
       st.categorie = st.categorie === b.dataset.cat ? null : b.dataset.cat;
-      $$('.chip', root).forEach(x => x.classList.toggle('active', x.dataset.cat === st.categorie));
+      $$('.chip', root).forEach(x => { const on = x.dataset.cat === st.categorie; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
     });
     $('[data-act="photo"]', root).onclick = async () => { sync(); const id = await pickPhoto(); if (id) { st.photo = id; draw(); } };
     const np = $('[data-act="nophoto"]', root);
@@ -1134,42 +1193,44 @@ async function screenFiche(root, params) {
   if (!a) return home();
   const url = await photoURL(a.photo);
   if (stack[stack.length - 1].params !== params || !root.isConnected) return;
-  const cat = CAT[a.categorie] || CAT.autres;
+  const c = catOf(a.categorie);
   const isStock = a.statut === 'en_stock';
   const qui = enMaison() || a.cree_par;
+  const hasQ = a.quantite !== null && a.quantite !== '' && a.quantite !== undefined;
+  const late = a.a_consommer_avant && daysSince(a.a_consommer_avant) > 0;
   root.innerHTML = '';
-  root.appendChild(h(`<div class="screen">
-    <div class="topbar"><button class="icon-btn" data-act="back">←</button><h2></h2>
-      ${isStock ? '<button class="icon-btn" data-act="edit" aria-label="Modifier">✎</button>' : ''}</div>
-    ${url ? `<img class="photo-big" src="${url}" alt="Photo du contenant">` : ''}
+  root.appendChild(h(`<div class="screen ${isStock ? 'two-btn' : ''}">
+    <div class="topbar">${BACK_BTN}<h2></h2></div>
+    ${url ? `<img class="photo-big" src="${url}" alt="Photo du contenant">`
+          : `<div class="photo-ph" style="background:${c.bg}">${icon(c.id, 54, c.ink, 1.6)}</div>`}
+    <div class="pills">${catPill(c.id)}</div>
     <div class="f-title">${esc(a.nom)}</div>
-    <div class="f-meta">${cat.emoji} ${esc(cat.label)}</div>
-    <div class="f-age mt">${esc(ageLong(a.congele_le))}</div>
-    <div class="f-meta">le ${esc(fmtDate(a.congele_le))}</div>
-    ${isStock ? `<div class="card mt"><div class="small" style="margin-bottom:6px">Quantité</div>
-      <div class="qty-box"><button class="round" data-adj="remove" aria-label="Retirer">−</button>
-        <div class="q-val">${a.quantite !== null && a.quantite !== '' ? esc(fmtQty(a.quantite, a.unite)) : '—'}</div>
-        <button class="round" data-adj="add" aria-label="Ajouter">+</button></div></div>`
+    <div class="f-meta">Congelé le ${esc(fmtDate(a.congele_le))} · ${esc(ageAgo(a.congele_le))}</div>
+    ${isStock ? `<div class="qty-card">
+        <button class="round" data-adj="remove" aria-label="Retirer">${icon('minus', 26, 'currentColor', 2.6)}</button>
+        <div class="q-mid"><div class="q-val">${hasQ ? esc(fmtNum(a.quantite)) : '—'}</div>
+          <div class="q-unit">${hasQ ? esc(unitWord(a.quantite, a.unite)) + ' en stock' : 'quantité non indiquée'}</div></div>
+        <button class="round" data-adj="add" aria-label="Ajouter">${icon('plus', 26, 'currentColor', 2.6)}</button></div>`
       : `<div class="banner mt"><span class="b-text">Sorti le ${esc(fmtDate(a.sorti_le.slice(0, 10)))}${qui && a.maj_par ? ` par ${esc(a.maj_par)}` : ''}.</span></div>`}
-    ${a.notes ? `<div class="card"><div class="small" style="margin-bottom:6px">Description</div><div class="notes">${esc(a.notes)}</div></div>` : ''}
     <div class="card">
       ${a.code_etiquette ? `<div class="kv"><span>Étiquette</span><span class="code-tag">${esc(prettyCode(a.code_etiquette))}</span></div>` : ''}
       ${a.ean ? `<div class="kv"><span>${a.code_etiquette ? 'Code-barres' : parseEAN(a.ean).magasin ? 'Produit à la coupe' : 'Emballage d\'origine'}</span><span class="code-tag">${esc(a.ean)}</span></div>` : ''}
-      ${a.a_consommer_avant ? `<div class="kv"><span>À consommer avant</span><span>${esc(fmtDate(a.a_consommer_avant))}${daysSince(a.a_consommer_avant) > 0 ? ' ⚠︎' : ''}</span></div>` : ''}
+      ${a.a_consommer_avant ? `<div class="kv"><span>À consommer avant</span><span class="${late ? 'late' : ''}">${esc(fmtDate(a.a_consommer_avant))}${late ? ' · dépassée' : ''}</span></div>` : ''}
       <div class="kv"><span>Enregistré le</span><span>${esc(fmtDate(a.cree_le.slice(0, 10)))}${qui && a.cree_par ? ` par ${esc(a.cree_par)}` : ''}</span></div>
-      ${qui && isStock && a.maj_par && a.maj_par !== a.cree_par ? `<div class="kv"><span>Dernière modification</span><span>${esc(a.maj_par)}</span></div>` : ''}</div>
-    ${isStock ? `<div class="stack">
-      <button class="btn btn-primary" data-act="consume">Marquer consommé</button>
-      <button class="btn btn-secondary" data-act="edit2">Modifier</button>
-      ${params.autre ? '<button class="btn btn-ghost" data-act="autre">C\'est une autre barquette</button>' : ''}</div>` : ''}
-  </div>`));
+      ${qui && isStock && a.maj_par && a.maj_par !== a.cree_par ? `<div class="kv"><span>Dernière modification</span><span>${esc(a.maj_par)}</span></div>` : ''}
+      ${a.notes ? `<div class="kv desc"><span>Description</span><div class="notes">${esc(a.notes)}</div></div>` : ''}
+    </div>
+    ${isStock && params.autre ? '<div class="stack"><button class="btn btn-ghost" data-act="autre">C\'est une autre barquette</button></div>' : ''}
+  </div>
+  ${isStock ? `<div class="bottom-bar"><div class="inner">
+    <button class="btn btn-primary" data-act="consume">${icon('check', 22, 'currentColor', 2.4)} Marquer consommé</button>
+    <button class="btn btn-secondary" data-act="edit">${icon('edit', 20)} Modifier</button>
+  </div></div>` : ''}`));
   $('[data-act="back"]', root).onclick = () => back();
   if (!isStock) return;
   const ab = $('[data-act="autre"]', root);
   if (ab) ab.onclick = () => replace('photo', { ean: a.ean, magasin: true });
-  const edit = () => go('form', { mode: 'edit', id: a.id });
-  $('[data-act="edit"]', root).onclick = edit;
-  $('[data-act="edit2"]', root).onclick = edit;
+  $('[data-act="edit"]', root).onclick = () => go('form', { mode: 'edit', id: a.id });
   $('[data-act="consume"]', root).onclick = () => confirmConsume(S.articles.get(a.id) || a);
   $$('[data-adj]', root).forEach(b => b.onclick = () => adjustSheet(S.articles.get(a.id) || a, b.dataset.adj));
 }
@@ -1227,7 +1288,7 @@ function adjustSheet(a, initialMode) {
         for (let i = 1; i <= max; i++) sc.push(`<button class="${i === n ? 'active' : ''}" data-n="${i}">${i}</button>`);
         result = mode === 'remove' ? stock - n : stock + n;
         input = `${sc.length ? `<div class="shortcuts">${sc.join('')}</div>` : ''}
-          <div class="stepper"><button class="round" data-step="-1">−</button><div class="s-val">${n}</div><button class="round" data-step="1">+</button></div>`;
+          <div class="stepper"><button class="round" data-step="-1" aria-label="Moins">${icon('minus', 24, 'currentColor', 2.6)}</button><div class="s-val">${n}</div><button class="round" data-step="1" aria-label="Plus">${icon('plus', 24, 'currentColor', 2.6)}</button></div>`;
       }
       result = Math.max(0, Math.round(result * 1000) / 1000);
       const preview = mode === 'remove'
@@ -1348,12 +1409,13 @@ async function screenSettings(root) {
   try { persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : null; } catch {}
   const m = S.meta.maison;
   root.appendChild(h(`<div class="screen">
-    <div class="topbar"><button class="icon-btn" data-act="back">←</button><h2>Réglages</h2></div>
+    <div class="topbar">${BACK_BTN}<h2>Réglages</h2></div>
     <button class="card share-card" data-act="maison">
-      <div class="sc-title">🏠 Partage avec la maison</div>
-      <div class="small">${m ? `${esc(m.nom || 'Ma maison')} · ${SYNC.membres.length ? SYNC.membres.length + ' téléphone' + (SYNC.membres.length > 1 ? 's' : '') : 'membres…'}`
-        : cloudConfig() ? 'Plusieurs personnes voient et modifient le même stock.' : 'Pas encore configuré (voir LISEZMOI-FIREBASE.txt).'}</div>
-      <span class="sc-go">›</span>
+      <span class="sc-ico">${icon('house', 24, '#2A1A12')}</span>
+      <span class="sc-body"><span class="sc-title">Partage avec la maison</span>
+      <span class="small">${m ? `${esc(m.nom || 'Ma maison')} · ${SYNC.membres.length ? SYNC.membres.length + ' téléphone' + (SYNC.membres.length > 1 ? 's' : '') : 'membres…'}`
+        : cloudConfig() ? 'Plusieurs personnes voient et modifient le même stock.' : 'Pas encore configuré (voir LISEZMOI-FIREBASE.txt).'}</span></span>
+      ${icon('chevron', 20, '#6E5446')}
     </button>
     <div class="card">
       <div class="kv"><span>Aliments en stock</span><span>${nStock}</span></div>
@@ -1393,7 +1455,7 @@ function needOnline() {
 
 async function screenMaison(root) {
   const m = S.meta.maison;
-  const top = `<div class="topbar"><button class="icon-btn" data-act="back">←</button><h2>Partage avec la maison</h2></div>`;
+  const top = `<div class="topbar">${BACK_BTN}<h2>Partage avec la maison</h2></div>`;
   if (!cloudConfig()) {
     root.appendChild(h(`<div class="screen">${top}
       <div class="card"><p style="margin-top:0"><b>Le partage n'est pas encore configuré.</b></p>
@@ -1444,7 +1506,7 @@ async function screenMaison(root) {
   const membres = [...SYNC.membres].sort((x, y) => (y.role === 'proprietaire') - (x.role === 'proprietaire') || x.nom.localeCompare(y.nom));
   root.appendChild(h(`<div class="screen">${top}
     <div class="card">
-      <div class="sc-title">🏠 ${esc(m.nom || 'Ma maison')}</div>
+      <div class="sc-title">${icon('house', 22, '#2A1A12')} ${esc(m.nom || 'Ma maison')}</div>
       <div class="small">${syncState()}</div>
     </div>
     <div class="card">
@@ -1527,7 +1589,7 @@ async function inviteSheet() {
 /* Écran 9 — Rejoindre une maison (QR scanné ou lien ouvert) */
 function screenRejoindre(root, params) {
   const m = S.meta.maison;
-  const top = `<div class="topbar"><button class="icon-btn" data-act="back">←</button><h2>Rejoindre une maison</h2></div>`;
+  const top = `<div class="topbar">${BACK_BTN}<h2>Rejoindre une maison</h2></div>`;
   const nStock = enStock().length;
   let body;
   if (!cloudConfig()) body = `<div class="card">Cette version de l'app n'est pas reliée au partage. Mets-la à jour depuis le même lien que l'autre téléphone.</div>`;
@@ -1543,7 +1605,7 @@ function screenRejoindre(root, params) {
       ${nStock ? `<label class="check"><input type="checkbox" id="j-merge" checked> Ajouter les ${nStock} aliment${nStock > 1 ? 's' : ''} de ce téléphone au congélateur partagé</label>
         <p class="small" id="j-warn" hidden>Ils seront retirés de ce téléphone. Exporte une sauvegarde avant (Réglages) si tu veux les garder.</p>` : ''}
     </div>
-    <button class="btn btn-primary" data-act="join">Rejoindre</button>`;
+    <div class="stack"><button class="btn btn-primary" data-act="join">Rejoindre</button></div>`;
   root.appendChild(h(`<div class="screen">${top}${body}</div>`));
   $('[data-act="back"]', root).onclick = () => back();
   const mg = $('#j-merge', root);

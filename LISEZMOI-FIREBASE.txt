@@ -1,7 +1,8 @@
-Guess My Fridge 1.2 — Mettre en place le partage par maison (Firebase)
+Guess My Fridge 1.2+ — Mettre en place le partage par maison (Firebase)
 =====================================================================
 Environ 10 minutes, une seule fois. Gratuit (offre « Spark » de Firebase, sans carte bancaire).
 Les libellés de la console Firebase peuvent varier légèrement.
+(Rien ne change pour le partage en version 1.3 : si c'est déjà fait en 1.2, garde ton firebase-config.js.)
 
 1. Créer le projet
    - Va sur https://console.firebase.google.com avec ton compte Google.
@@ -37,7 +38,7 @@ Les libellés de la console Firebase peuvent varier légèrement.
      ton-pseudo.github.io
 
 7. Mettre en ligne
-   - Remplace les fichiers sur GitHub Pages par ceux de cette version (1.2.0), firebase-config.js compris.
+   - Remplace les fichiers sur GitHub Pages par ceux de cette version, firebase-config.js compris.
    - Sur chaque téléphone : ferme et rouvre l'app une ou deux fois pour qu'elle prenne la nouvelle version.
 
 Utilisation
