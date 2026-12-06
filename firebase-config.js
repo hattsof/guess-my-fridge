@@ -7,11 +7,10 @@ window.GMF_FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...
 
 /* Exemple (remplace par tes valeurs, puis supprime la ligne « = null » ci-dessus) :
 window.GMF_FIREBASE_CONFIG = {
-  apiKey: "AIzaSy...",
-  authDomain: "guess-my-fridge-12345.firebaseapp.com",
-  projectId: "guess-my-fridge-12345",
-  storageBucket: "guess-my-fridge-12345.firebasestorage.app",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:abcdef123456"
+  apiKey: "AIzaSyDRmdu-ZH3EbBU7dOrF5lcyjmV_OYLTPCI",
+  authDomain: "guess-my-fridge.firebaseapp.com",
+  projectId: "guess-my-fridge",
+  storageBucket: "guess-my-fridge.firebasestorage.app",
+  messagingSenderId: "220520069630",
+  appId: "1:220520069630:web:7ffbb068b7d1bdd74d28af"
 };
-*/
